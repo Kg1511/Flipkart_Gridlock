@@ -55,27 +55,39 @@ Predict per-location, per-time-slot traffic demand values (continuous, clamped t
 
 ```
 Flipkart_Gridlock/
-├── traffic_demand_cli.py               # CLI runner (⚠️ had degraded features — see above)
-├── traffic_demand_baseline_support.py  # Shared utilities (timestamp parser)
-├── features.py                         # NEW: unified feature engineering module
-├── model_config.py                     # Hyperparameter config dataclass
-├── evaluate.py                         # Evaluation & metrics utilities
+│
+├── README.md                       # This file
+├── .gitignore
+├── requirements.txt                # Python dependencies
+├── pytest.ini                      # Test runner config (testpaths + pythonpath)
+│
+├── src/                            # Library source code
+│   ├── __init__.py
+│   ├── features.py                 # Feature engineering (time, geo, cyclic, peak-hour)
+│   ├── evaluate.py                 # Metrics: R², MAE, RMSE, competition score
+│   ├── model_config.py             # Hyperparameter dataclass with JSON I/O
+│   └── traffic_demand_baseline_support.py  # Timestamp parser utility
+│
+├── scripts/
+│   └── predict.py                  # CLI runner — train + predict in one command
+│
+├── notebooks/
+│   └── traffic_demand_baseline.ipynb  # Full tuning notebook (local R²: 0.934)
+│
+├── submissions/                    # Generated CSV outputs (gitignored content)
+│   └── .gitkeep
+│
 ├── artifacts/
-│   ├── best_params.json                # Best hyperparameters from tuning
-│   └── metrics.json                    # Validation metrics (CLI holdout — 0.73)
-├── upload_package/
-│   ├── traffic_demand_cli.py           # Submission-ready CLI copy
-│   ├── traffic_demand_baseline.ipynb   # Full notebook (scored 0.934 locally)
-│   ├── requirements.txt
-│   └── approach.txt
-├── tests/
-│   ├── test_features.py                # 30+ unit tests for features.py
-│   ├── test_evaluate.py                # Tests for evaluate.py
-│   └── test_model_config.py            # Tests for ModelConfig
-└── dataset/                            # (gitignored — place raw CSVs here)
-    ├── train.csv
-    ├── test.csv
-    └── sample_submission.csv
+│   ├── best_params.json            # Best hyperparameters from tuning loop
+│   └── metrics.json                # Validation metrics (CLI holdout, R²=0.730)
+│
+├── tests/                          # Unit tests (pytest)
+│   ├── test_features.py            # 30+ tests for src/features.py
+│   ├── test_evaluate.py            # Tests for src/evaluate.py
+│   └── test_model_config.py        # Tests for ModelConfig dataclass
+│
+└── docs/
+    └── approach.txt                # Full competition approach write-up
 ```
 
 ---
@@ -108,14 +120,14 @@ dataset/sample_submission.csv
 
 ### 3. Run predictions
 
-> ⚠️ Use the **notebook** for now until the CLI is updated to use `features.py`.
+> ⚠️ Use the **notebook** for now until the CLI is updated to use `src/features.py`.
 
 ```bash
 # Preferred (full features, ~0.93 R²):
-jupyter nbconvert --to notebook --execute traffic_demand_baseline.ipynb
+jupyter nbconvert --to notebook --execute notebooks/traffic_demand_baseline.ipynb
 
-# CLI (currently degraded — 0.73 R²):
-python traffic_demand_cli.py --out submission.csv
+# CLI (scripts/predict.py):
+python scripts/predict.py --out submissions/submission.csv
 ```
 
 ---

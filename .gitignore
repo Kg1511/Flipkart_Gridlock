@@ -20,12 +20,14 @@ env/
 
 # Data files (large)
 training.csv
+dataset/
 dataset/train.csv
 dataset/test.csv
 dataset/sample_submission.csv
 
-# Submission outputs (auto-generated)
+# Submission outputs (auto-generated, gitignored in submissions/)
 submission*.csv
+submissions/*.csv
 
 # Model artifacts (binary, large)
 artifacts/model.pkl

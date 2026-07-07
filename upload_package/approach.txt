@@ -1,0 +1,50 @@
+Traffic Demand Prediction — Approach
+
+Goal
+- Predict `demand` for each row in test.csv and submit a CSV with columns: Index,demand.
+
+Data
+- Train: dataset/train.csv (includes target `demand`)
+- Test: dataset/test.csv
+- ID column: Index
+- Key features: geohash, day, timestamp, RoadType, NumberofLanes, LargeVehicles, Landmarks, Temperature, Weather
+
+Feature engineering
+- Parsed timestamp strings like "H:M" into:
+  - hour
+  - minute
+  - time_of_day = hour*60 + minute
+- Added cyclic time features:
+  - sin_time_of_day, cos_time_of_day (to capture daily periodicity)
+- Added geohash-derived features:
+  - geohash_2, geohash_3, geohash_4 (prefixes)
+  - geo_lat, geo_lon (decoded geohash center latitude/longitude)
+- Categorical missing values are treated as an explicit category (__MISSING__).
+- Numeric missing values (Temperature) are imputed with the median.
+
+Model
+- scikit-learn Pipeline:
+  - ColumnTransformer:
+    - Numeric: SimpleImputer(median)
+    - Categorical: SimpleImputer(constant="__MISSING__") + OrdinalEncoder(unknown_value=-1)
+  - Regressor: HistGradientBoostingRegressor
+
+Validation
+- Local validation checks:
+  - CLI quick check (day-based holdout): train on day != 49, validate on day == 49.
+  - Notebook tuning loop (day-49 split): train on all day 48 + 80% of day 49, validate on the remaining 20% of day 49 (random, seed-fixed).
+- Metric: R2 (platform score is max(0, 100*R2))
+
+Inference and submission
+- Fit the final model on the full training data.
+- Predict on test and clip predictions to [0, 1] (target range in training data).
+- Write submission.csv with exactly 41778 rows and headers Index,demand.
+
+How to reproduce
+- Notebook: traffic_demand_baseline.ipynb (runs end-to-end and writes submission.csv)
+- CLI: traffic_demand_cli.py
+  - Example: python traffic_demand_cli.py --out submission.csv
+
+Artifacts
+- artifacts/best_params.json: best hyperparameters found in the tuning loop
+- artifacts/model.pkl: pickled pipeline (from the notebook run)

@@ -25,8 +25,7 @@ dataset/train.csv
 dataset/test.csv
 dataset/sample_submission.csv
 
-# Submission outputs (auto-generated, gitignored in submissions/)
-submission*.csv
+# Submission outputs live in submissions/ — CSVs are gitignored there
 submissions/*.csv
 
 # Model artifacts (binary, large)
